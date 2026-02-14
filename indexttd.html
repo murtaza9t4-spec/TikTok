@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Murtaza TikTok Downloader</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:#2b63c6;
+color:white;
+text-align:center;
+}
+
+/* HEADER */
+.header{
+padding:40px 20px 20px;
+}
+
+.header h1{
+font-size:32px;
+font-weight:bold;
+}
+
+.header p{
+margin-top:12px;
+font-size:15px;
+opacity:.9;
+}
+
+/* SEARCH BOX (FIXED) */
+.searchBox{
+background:white;
+width:92%;
+max-width:450px;
+margin:20px auto;
+padding:6px;
+border-radius:16px;
+display:flex;
+align-items:center;
+gap:6px;
+box-shadow:0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* INPUT FIX */
+.searchBox input{
+flex:1;
+border:none;
+outline:none;
+font-size:15px;
+padding:12px 10px;
+border-radius:12px;
+min-width:0;
+}
+
+/* PLACEHOLDER */
+::placeholder{
+color:#8a94a6;
+font-weight:500;
+}
+
+/* PASTE BUTTON FIX */
+.pasteBtn{
+background:#e8ecf7;
+border:none;
+padding:10px 14px;
+border-radius:12px;
+font-weight:bold;
+color:#2b63c6;
+cursor:pointer;
+white-space:nowrap;
+flex-shrink:0;
+transition:.2s;
+}
+
+.pasteBtn:active{
+transform:scale(.95);
+}
+
+/* DOWNLOAD BUTTON */
+.downloadMain{
+width:92%;
+max-width:450px;
+background:#15b46a;
+border:none;
+padding:16px;
+font-size:18px;
+border-radius:15px;
+color:white;
+font-weight:bold;
+margin:15px auto;
+display:block;
+cursor:pointer;
+box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+
+.downloadMain:active{
+transform:scale(.97);
+}
+
+/* CARD */
+.card{
+width:92%;
+max-width:450px;
+background:#e9edf5;
+margin:20px auto;
+padding:15px;
+border-radius:18px;
+display:none;
+color:black;
+text-align:left;
+align-items:center;
+gap:15px;
+}
+
+.card img{
+width:90px;
+height:90px;
+border-radius:12px;
+object-fit:cover;
+}
+
+.card .title{
+font-weight:bold;
+font-size:15px;
+}
+
+/* BUTTONS */
+.buttons{
+width:92%;
+max-width:450px;
+margin:10px auto;
+display:none;
+}
+
+.btn{
+display:block;
+padding:16px;
+border-radius:12px;
+margin-top:14px;
+font-size:18px;
+font-weight:bold;
+text-decoration:none;
+}
+
+.normal{background:#1f6be3;color:white;}
+.hd{background:#1f6be3;color:white;}
+.mp3{background:#15b46a;color:white;}
+
+/* LOADER */
+.loader{
+border:5px solid #ffffff55;
+border-top:5px solid white;
+width:40px;
+height:40px;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:20px auto;
+display:none;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg)}
+}
+
+#status{
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>TikTok Download Video</h1>
+<p>TikTok Downloader, Download TikTok Video without watermark</p>
+</div>
+
+<!-- SEARCH -->
+<div class="searchBox">
+<input id="url" placeholder="Paste TikTok link here">
+<button class="pasteBtn" onclick="pasteClipboard()">Paste</button>
+</div>
+
+<button class="downloadMain" onclick="start()">⬇ Download</button>
+
+<div id="status"></div>
+<div class="loader" id="loader"></div>
+
+<!-- VIDEO CARD -->
+<div class="card" id="card">
+<img id="thumb">
+<div class="title" id="title"></div>
+</div>
+
+<!-- DOWNLOAD OPTIONS -->
+<div class="buttons" id="buttons">
+<a class="btn normal" href="#" id="btnVideo">⬇ Download Video</a>
+<a class="btn hd" href="#" id="btnHD">⬇ Download Video HD</a>
+<a class="btn mp3" href="#" id="btnMP3">🎵 Download Audio MP3</a>
+</div>
+
+<script>
+let video="";
+let hdvideo="";
+let audio="";
+let filename="tiktok_video";
+
+/* PASTE BUTTON */
+async function pasteClipboard(){
+try{
+const text=await navigator.clipboard.readText();
+document.getElementById("url").value=text;
+}catch{
+alert("Clipboard permission denied");
+}
+}
+
+/* START DOWNLOAD */
+async function start(){
+
+const link=document.getElementById("url").value.trim();
+const loader=document.getElementById("loader");
+const status=document.getElementById("status");
+
+if(!link){
+status.innerHTML="Paste TikTok link first";
+return;
+}
+
+status.innerHTML="Processing...";
+loader.style.display="block";
+
+try{
+
+const api="https://api.allorigins.win/raw?url="+
+encodeURIComponent("https://www.tikwm.com/api/?url="+link);
+
+const res=await fetch(api);
+const data=await res.json();
+
+loader.style.display="none";
+
+if(!data.data){
+status.innerHTML="Video not found";
+return;
+}
+
+video=data.data.play;
+hdvideo=data.data.hdplay || data.data.play;
+audio=data.data.music;
+filename=(data.data.title || "tiktok_video").replace(/[^\w\s]/gi,'');
+
+document.getElementById("thumb").src=data.data.cover;
+document.getElementById("title").innerText=data.data.title;
+
+document.getElementById("card").style.display="flex";
+document.getElementById("buttons").style.display="block";
+status.innerHTML="Select download option";
+
+}catch(e){
+loader.style.display="none";
+status.innerHTML="Server error. Try again.";
+}
+}
+
+/* FORCE DOWNLOAD (ANDROID) */
+async function forceDownload(fileUrl, fileName){
+try{
+const response = await fetch(fileUrl,{method:"GET"});
+const blob = await response.blob();
+
+const url = window.URL.createObjectURL(blob);
+const a = document.createElement("a");
+
+a.style.display="none";
+a.href=url;
+a.setAttribute("download",fileName);
+
+document.body.appendChild(a);
+a.click();
+
+setTimeout(()=>{
+window.URL.revokeObjectURL(url);
+a.remove();
+},1000);
+
+}catch{
+alert("Download failed. Try again.");
+}
+}
+
+document.getElementById("btnVideo").onclick=()=>forceDownload(video,filename+".mp4");
+document.getElementById("btnHD").onclick=()=>forceDownload(hdvideo,filename+"_HD.mp4");
+document.getElementById("btnMP3").onclick=()=>forceDownload(audio,filename+".mp3");
+</script>
+
+</body>
+</html>
